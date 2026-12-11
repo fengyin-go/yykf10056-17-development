@@ -7,12 +7,23 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.routers import ROUTERS
+from app.services.soil_tube import WorkflowError
 from app.store import store
 
 app = FastAPI(title="农田托管调度台", version="1.0.0")
+
+
+@app.exception_handler(WorkflowError)
+async def workflow_error_handler(_request, exc: WorkflowError) -> JSONResponse:
+    """领域业务拒绝统一返回 {ok:false, code, message}；未找到类错误用 404。"""
+    return JSONResponse(
+        status_code=exc.http_status,
+        content={"ok": False, "code": exc.code, "message": str(exc)},
+    )
 
 app.add_middleware(
     CORSMiddleware,

@@ -27,5 +27,10 @@ class EntryPayload(BaseModel):
 
 
 class ActionPayload(BaseModel):
+    # 工作流动作（如样管检测确认）需要携带实测值、试管 id、request_id 等附加字段，
+    # 统一允许额外字段并由领域服务按别名读取。
+    model_config = {"extra": "allow"}
+
     action: str
     remark: str | None = None
+    data: dict[str, Any] | None = None
